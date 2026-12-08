@@ -26,6 +26,8 @@ def validate_joke(text: str) -> str:
         raise ValueError("joke must not be only whitespace")
     if "\n" in text or "\r" in text:
         raise ValueError("joke must be a single line")
+    if text != text.strip():
+        raise ValueError("joke must not have leading or trailing whitespace")
     text.encode("utf-8")  # must be valid UTF-8 text
     return text
 
@@ -34,6 +36,9 @@ def main() -> None:
     text = validate_joke(JOKE)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(text, encoding="utf-8")
+    written = OUTPUT_PATH.read_bytes()
+    if written != text.encode("utf-8"):
+        raise ValueError("written output does not match the joke")
 
 
 if __name__ == "__main__":
